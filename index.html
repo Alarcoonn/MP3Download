@@ -1,209 +1,1001 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Music MP3 Studio</title>
-  <style>
-    :root {
-      --bg: #0e1015;
-      --panel: #161a22;
-      --panel-2: #1e2430;
-      --border: #2b3344;
-      --text: #f3f5f8;
-      --muted: #9aa4b8;
-      --accent: #6c8cff;
-      --accent-hover: #5679f5;
-      --ok: #2ecc71;
-      --err: #ff5c5c;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0910">
+<title>MusicMP3Download — Tu música, a tu manera</title>
+<style>
+:root{
+  --bg:#0b0910;--panel:#15111d;--panel2:#1d1727;--line:#30243e;
+  --purple:#9857f5;--purple2:#bd91ff;--text:#f7f3fc;--muted:#a99db7;
+  --green:#a4f07a;--danger:#ff6b8b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 75% -15%,#35204f 0,transparent 42%),var(--bg);
+  color:var(--text);
+  font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;
+  padding-bottom:84px;
+}
+button,input,select{font:inherit}
+button{cursor:pointer;transition:all .16s ease}
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{
+  border-right:1px solid var(--line);padding:26px 18px;background:#0d0a12;
+  display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh;
+}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.5px;font-size:17px}
+.logo{
+  width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(140deg,#b77cff,#7131d2);
+  display:grid;place-items:center;box-shadow:0 7px 25px #8d48e955;font-size:18px;
+}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.6px;color:#776b83;padding:0 12px;margin-bottom:8px}
+.nav{display:grid;gap:5px}
+.nav button{
+  border:0;background:transparent;color:var(--muted);padding:11px 12px;
+  text-align:left;border-radius:10px;display:flex;gap:12px;align-items:center;justify-content:space-between;
+}
+.nav-left{display:flex;gap:12px;align-items:center}
+.nav button.active,.nav button:hover{background:#21172d;color:#fff}
+.nav button.active{box-shadow:inset 3px 0 var(--purple)}
+.nav-icon{width:19px;text-align:center;font-size:17px}
+.badge-count{
+  background:#281c38;color:var(--purple2);font-size:11px;font-weight:700;
+  padding:2px 8px;border-radius:20px;border:1px solid #45305e;
+}
+.side-bottom{margin-top:auto}
+.upgrade-mini{background:linear-gradient(145deg,#28183b,#171020);border:1px solid #493064;border-radius:15px;padding:15px}
+.upgrade-mini b{display:block;margin:6px 0}
+.upgrade-mini p{color:var(--muted);font-size:12px;margin:0 0 12px}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+.main{min-width:0;padding:27px clamp(18px,4vw,55px) 60px;max-width:1440px;width:100%;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;gap:12px;flex-wrap:wrap}
+.crumb{color:var(--muted);font-size:13px}
+.top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.avatar{
+  width:34px;height:34px;border-radius:50%;background:#342344;
+  display:grid;place-items:center;color:#d9baff;font-weight:700;border:1px solid #53386d;
+}
+.pill{border:1px solid var(--line);background:#17121f;color:#d9cce7;border-radius:30px;padding:7px 13px;font-size:12px}
+.pill.online{border-color:#426f32;background:#152314;color:var(--green)}
+.pill.offline{border-color:#7a3849;background:#26171d;color:#ffb4c4}
 
-    body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 24px 16px 60px;
-    }
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin-bottom:27px}
+.eyebrow{color:var(--purple2);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-2px;margin:10px 0}
+.hero h1 span{background:linear-gradient(90deg,#d9bcff,#9857f5);-webkit-background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:540px;margin:0}
+.hero-art{
+  width:190px;height:135px;flex-shrink:0;border-radius:22px;
+  background:linear-gradient(135deg,#35204d,#171020);border:1px solid #4a3261;
+  position:relative;overflow:hidden;display:grid;place-items:center;
+}
+.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #b77cff55;border-radius:50%;width:180px;height:180px}
+.hero-art:after{width:125px;height:125px}
+.bars{display:flex;align-items:center;gap:5px;height:54px;z-index:1}
+.bars i{display:block;width:6px;border-radius:9px;background:linear-gradient(#d9baff,#8b45e8);height:var(--h);box-shadow:0 0 14px #a76bff77;animation:pulse 1.6s ease-in-out infinite alternate}
+.bars i:nth-child(2){animation-delay:.2s}.bars i:nth-child(3){animation-delay:.4s}.bars i:nth-child(4){animation-delay:.1s}.bars i:nth-child(5){animation-delay:.5s}
+@keyframes pulse{from{transform:scaleY(.75)}to{transform:scaleY(1.12)}}
 
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-    }
+.import-card{
+  background:linear-gradient(135deg,#1b1425,#15111d);border:1px solid #46305d;
+  border-radius:20px;padding:22px;margin-bottom:28px;box-shadow:0 18px 55px #0003;
+}
+.card-head{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:17px}
+.card-head h2{font-size:16px;margin:0}
+.card-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.tag{color:#d8baff;background:#342047;border:1px solid #583a78;border-radius:20px;padding:5px 10px;font-size:10px;font-weight:700;letter-spacing:.4px}
+.input-row{display:flex;gap:10px;flex-wrap:wrap}
+.link-wrap{
+  display:flex;align-items:center;gap:10px;background:#0f0c14;
+  border:1px solid #3b2c4b;border-radius:12px;padding:0 14px;flex:1;min-width:220px;
+}
+.link-wrap:focus-within{border-color:var(--purple);box-shadow:0 0 0 3px #9857f525}
+.link-wrap span{color:#b88aff}
+.link-wrap input{background:transparent;border:0;outline:0;color:white;width:100%;padding:13px 0;min-width:0}
+.link-wrap input::placeholder{color:#766b80}
+.quality-select{
+  background:#0f0c14;border:1px solid #3b2c4b;border-radius:12px;
+  padding:0 12px;color:#e5d7f5;min-height:46px;
+}
+.btn{
+  border:0;border-radius:11px;padding:12px 18px;font-weight:700;
+  background:linear-gradient(100deg,#a96af9,#7e3cda);color:white;
+  box-shadow:0 7px 20px #853fe333;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn.secondary{background:#251b30;border:1px solid #4b365f;box-shadow:none;color:#e5d7f5}
+.btn.sm{padding:7px 12px;font-size:12px;border-radius:9px}
+.fine{color:#85798f;font-size:11px;margin:11px 0 0}
+.notice{display:none;margin-top:13px;padding:11px 14px;border-radius:10px;font-size:12px;background:#21182c;color:#dec8ff;border:1px solid #493360}
+.notice.show{display:block}
+.notice.ok{border-color:#4b7a38;background:#182617;color:#c7f7b0}
+.notice.err{border-color:#7a3849;background:#26171d;color:#ffb4c4}
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px;gap:12px;flex-wrap:wrap}
+.section-head h2{font-size:18px;margin:0}
+.text-link{background:none;border:0;color:#bd91ff;font-size:12px;font-weight:600}
+.text-link:hover{text-decoration:underline}
 
-    h1 { font-size: 1.5rem; font-weight: 700; }
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.quick{
+  background:var(--panel);border:1px solid var(--line);border-radius:15px;
+  padding:17px;min-height:112px;text-align:left;color:inherit;position:relative;
+}
+.quick:hover{border-color:#69458f;background:#1a1424;transform:translateY(-2px)}
+.quick .qicon{font-size:21px;color:#c49bff}
+.quick b{display:block;margin-top:12px;font-size:14px}
+.quick small{color:var(--muted);font-size:12px}
+.quick .qnum{position:absolute;top:15px;right:16px;font-size:12px;font-weight:700;color:var(--purple2)}
 
-    .status {
-      font-size: 0.85rem;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .status.online { color: var(--ok); border-color: rgba(46, 204, 113, 0.35); }
-    .status.offline { color: var(--err); border-color: rgba(255, 92, 92, 0.35); }
+.filter-pills{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.chip{
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;
+}
+.chip.active,.chip:hover{background:#291c38;color:#fff;border-color:var(--purple)}
 
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 20px;
-    }
+.track-list{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:6px 17px}
+.track{
+  display:grid;grid-template-columns:42px 1fr auto;gap:13px;align-items:center;
+  padding:12px 0;border-bottom:1px solid #2a2133;
+}
+.track:last-child{border:0}
+.cover{
+  width:42px;height:42px;border-radius:10px;
+  background:linear-gradient(135deg,#6e3aa2,#242039);
+  display:grid;place-items:center;overflow:hidden;position:relative;flex-shrink:0;
+}
+.cover img{width:100%;height:100%;object-fit:cover}
+.track-info{min-width:0}
+.track-info b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-info small{color:var(--muted);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-actions{display:flex;align-items:center;gap:7px}
+.icon-btn{
+  width:32px;height:32px;border-radius:9px;border:1px solid #352745;
+  background:#1b1525;color:#d6c7e8;display:grid;place-items:center;font-size:13px;
+}
+.icon-btn:hover{border-color:var(--purple);color:#fff;background:#291d3b}
+.icon-btn.fav.active{color:#ff7aa2;border-color:#7d354c;background:#2d1620}
+.icon-btn.playing{background:var(--purple);color:#fff;border-color:var(--purple2)}
+.duration{color:#8f829a;font-size:11px;margin-right:4px}
 
-    .row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+.premium{
+  margin-top:27px;background:linear-gradient(110deg,#261638,#171020);
+  border:1px solid #553574;border-radius:18px;padding:22px;
+  display:flex;justify-content:space-between;align-items:center;gap:18px;
+}
+.premium h2{margin:0 0 5px;font-size:17px}
+.premium p{margin:0;color:var(--muted);font-size:12px}
+.premium .btn{white-space:nowrap}
 
-    input[type="text"] {
-      flex: 1;
-      min-width: 220px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-    }
-    input[type="text"]:focus { border-color: var(--accent); }
+.view{display:none}.view.active{display:block}
+.empty{padding:38px 20px;text-align:center;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:15px}
 
-    button {
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: none;
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-      transition: background 0.15s ease, opacity 0.15s ease;
-    }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
+/* Reproductor inferior */
+.player-bar{
+  position:fixed;bottom:0;left:0;right:0;height:72px;
+  background:rgba(15,11,22,.94);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);display:none;align-items:center;
+  justify-content:space-between;padding:0 22px;z-index:50;gap:16px;
+}
+.player-bar.show{display:flex}
+.player-meta{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.player-controls{display:flex;align-items:center;gap:12px}
+.progress-wrap{display:flex;align-items:center;gap:10px;flex:1;max-width:420px}
+.progress-bar{flex:1;height:5px;background:#2b2038;border-radius:9px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#bd91ff,#9857f5);transition:width .2s linear}
 
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.mobile-head{display:none}
+.mobile-nav{display:none}
 
-    .btn-secondary {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); }
-
-    .msg {
-      margin-top: 12px;
-      font-size: 0.9rem;
-      color: var(--muted);
-      min-height: 20px;
-    }
-    .msg.error { color: var(--err); }
-    .msg.success { color: var(--ok); }
-
-    .section-title {
-      font-size: 1.05rem;
-      font-weight: 600;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .list { display: flex; flex-direction: column; gap: 10px; }
-
-    .item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .cover {
-      width: 56px;
-      height: 56px;
-      border-radius: 8px;
-      object-fit: cover;
-      background: #111;
-      flex-shrink: 0;
-    }
-
-    .meta { flex: 1; min-width: 0; }
-    .title {
-      font-weight: 600;
-      font-size: 0.95rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .actions { display: flex; gap: 8px; flex-shrink: 0; }
-    .btn-sm { padding: 8px 12px; font-size: 0.84rem; border-radius: 8px; }
-  </style>
+@media(max-width:850px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .mobile-head{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line);background:#0d0a12}
+  .mobile-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;background:#0d0a12;
+    border-top:1px solid var(--line);z-index:60;justify-content:space-around;padding:8px 4px;
+  }
+  .mobile-nav button{
+    background:none;border:0;color:var(--muted);display:flex;flex-direction:column;
+    align-items:center;gap:3px;font-size:10px;padding:4px 8px;
+  }
+  .mobile-nav button.active{color:var(--purple2)}
+  .player-bar{bottom:56px}
+  .main{padding:22px 18px 140px}
+  .hero-art{width:125px;height:105px}
+  .quick-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+  .hero-art{display:none}
+  .hero h1{font-size:36px}
+  .input-row{flex-direction:column}
+  .input-row .btn,.quality-select{width:100%}
+  .premium{align-items:flex-start;flex-direction:column}
+  .progress-wrap{display:none}
+}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Music MP3 Studio</h1>
-      <div id="serverStatus" class="status">Comprobando servidor...</div>
-    </header>
 
-    <section class="card">
-      <div class="row">
-        <input
-          id="queryInput"
-          type="text"
-          placeholder="Pega un enlace o escribe el nombre de una canción..."
-          autocomplete="off"
-        />
-        <button id="searchBtn" class="btn-secondary" type="button">Buscar</button>
-        <button id="downloadDirectBtn" class="btn-primary" type="button">Descargar MP3</button>
-      </div>
-      <div id="statusMsg" class="msg"></div>
-    </section>
+<div class="mobile-head">
+  <div class="brand"><div class="logo">♫</div>MusicMP3Download</div>
+  <div class="avatar">E</div>
+</div>
 
-    <section class="card">
-      <div class="section-title">
-        <span>Resultados de búsqueda</span>
-        <span id="resultsCount" style="font-size:0.82rem;color:var(--muted)">0</span>
-      </div>
-      <div id="resultsList" class="list">
-        <div class="sub">Busca algo para ver resultados aquí.</div>
-      </div>
-    </section>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">♫</div>MusicMP3Download</div>
+  <div>
+    <div class="nav-label">Menú principal</div>
+    <nav class="nav">
+      <button class="active" data-view="home"><span class="nav-left"><span class="nav-icon">⌂</span> Inicio</span></button>
+      <button data-view="explore"><span class="nav-left"><span class="nav-icon">⌕</span> Explorar música</span></button>
+      <button data-view="library"><span class="nav-left"><span class="nav-icon">▤</span> Mi biblioteca</span><span class="badge-count" id="libBadge">0</span></button>
+      <button data-view="downloads"><span class="nav-left"><span class="nav-icon">↓</span> Descargas</span><span class="badge-count" id="dlBadge">0</span></button>
+    </nav>
+  </div>
+  <div>
+    <div class="nav-label">Cuenta</div>
+    <nav class="nav">
+      <button data-view="premium"><span class="nav-left"><span class="nav-icon">✦</span> Plan Premium</span></button>
+      <button data-view="profile"><span class="nav-left"><span class="nav-icon">◎</span> Mi perfil</span></button>
+    </nav>
+  </div>
+  <div class="side-bottom upgrade-mini">
+    <span class="tag">MUSICMP3 PLUS</span>
+    <b>Desbloquea más música</b>
+    <p>Descargas por lotes y biblioteca ampliada con conversión MP3.</p>
+    <button class="btn" style="width:100%" data-view="premium">Ver Premium</button>
+  </div>
+</aside>
 
-    <section class="card">
-      <div class="section-title">
-        <span>Mi biblioteca local</span>
-        <button id="clearLibBtn" class="btn-secondary btn-sm" type="button">Limpiar</button>
-      </div>
-      <div id="libraryList" class="list"></div>
-    </section>
+<main class="main">
+  <div class="topbar">
+    <div class="crumb">Workspace <span style="color:#59476b">/</span> <b id="crumb">Inicio</b></div>
+    <div class="top-actions">
+      <span class="pill" id="serverPill">Comprobando servidor...</span>
+      <span class="pill" id="planPill">Plan gratuito</span>
+      <div class="avatar">E</div>
+    </div>
   </div>
 
-  <script>
-    const API_BASE = "http://127.0.0.1:8000";
-    const STORAGE_KEY = "music_mp3_studio_library_v1";
+  <!-- VISTA INICIO -->
+  <section class="view active" id="home">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Tu espacio musical</div>
+        <h1>Tu música.<br><span>A tu manera.</span></h1>
+        <p>Busca canciones, pega enlaces y descarga en MP3 con calidad configurable desde tu propio servidor FastAPI + yt-dlp + FFmpeg.</p>
+      </div>
+      <div class="hero-art">
+        <div class="bars"><i style="--h:20px"></i><i style="--h:42px"></i><i style="--h:29px"></i><i style="--h:53px"></i><i style="--h:34px"></i><i style="--h:45px"></i><i style="--h:18px"></i></div>
+      </div>
+    </div>
 
-    const queryInput = document.getElementById("queryInput");
-    const searchBtn = document.getElementById("searchBtn");
-    const downloadDirectBtn = document.getElementById("
+    <div class="import-card">
+      <div class="card-head">
+        <div>
+          <h2>Buscar canción o pegar enlace</h2>
+          <p>Escribe un título/artista o pega un enlace para buscar resultados o descargar directo en MP3.</p>
+        </div>
+        <span class="tag">YT-DLP + FFMPEG</span>
+      </div>
+      <div class="input-row">
+        <label class="link-wrap">
+          <span>↗</span>
+          <input id="queryInput" type="text" placeholder="Ej. Bad Bunny MONACO, Modjo Lady o pega una URL...">
+        </label>
+        <select class="quality-select" id="qualitySelect" title="Calidad de audio MP3">
+          <option value="128">128 kbps</option>
+          <option value="192" selected>192 kbps</option>
+          <option value="256">256 kbps</option>
+          <option value="320">320 kbps</option>
+        </select>
+        <button class="btn secondary" id="searchBtn">Buscar</button>
+        <button class="btn" id="directDownloadBtn">Descargar MP3 →</button>
+      </div>
+      <p class="fine">Usa <b>Buscar</b> para explorar resultados y añadirlos a tu biblioteca, o <b>Descargar MP3</b> si ya tienes la URL directa.</p>
+      <div class="notice" id="actionNotice" role="status"></div>
+    </div>
+
+    <div class="section-head">
+      <h2 id="searchResultsTitle">Resultados de búsqueda</h2>
+      <span class="duration" id="searchResultsCount">0 resultados</span>
+    </div>
+    <div class="track-list" id="searchResultsList">
+      <div class="empty">Busca una canción o pega un enlace arriba para ver resultados aquí.</div>
+    </div>
+
+    <div class="section-head"><h2>Accesos rápidos</h2></div>
+    <div class="quick-grid">
+      <button class="quick" data-view="library" data-filter="all">
+        <span class="qnum" id="qTracks">0</span>
+        <div class="qicon">♫</div><b>Canciones</b><small>Tu colección musical</small>
+      </button>
+      <button class="quick" data-view="library" data-filter="playlist">
+        <span class="qnum" id="qPlaylists">0</span>
+        <div class="qicon">▤</div><b>Playlists</b><small>Listas guardadas</small>
+      </button>
+      <button class="quick" data-view="downloads">
+        <span class="qnum" id="qDownloads">0</span>
+        <div class="qicon">↓</div><b>Descargas</b><small>MP3 descargados</small>
+      </button>
+      <button class="quick" data-view="library" data-filter="fav">
+        <span class="qnum" id="qFavs">0</span>
+        <div class="qicon">♡</div><b>Favoritos</b><small>Tu música guardada</small>
+      </button>
+    </div>
+
+    <div class="section-head">
+      <h2>Tu biblioteca reciente</h2>
+      <button class="text-link" data-view="library">Ver biblioteca completa →</button>
+    </div>
+    <div class="track-list" id="recentList"></div>
+
+    <div class="premium">
+      <div>
+        <h2>Mejora tu experiencia musical</h2>
+        <p>Descargas múltiples de tu biblioteca y control total sobre la calidad de tus MP3.</p>
+      </div>
+      <button class="btn" data-view="premium">Descubrir Premium →</button>
+    </div>
+  </section>
+
+  <!-- VISTA EXPLORAR -->
+  <section class="view" id="explore">
+    <div class="eyebrow">Catálogo y búsquedas</div>
+    <h1>Explorar música</h1>
+    <p style="color:var(--muted)">Filtra tus pistas guardadas o busca directamente en el servidor.</p>
+
+    <div class="import-card" style="margin-top:20px">
+      <div class="input-row">
+        <label class="link-wrap">
+          <span>⌕</span>
+          <input id="exploreSearch" type="search" placeholder="Filtrar por título, artista o categoría...">
+        </label>
+        <button class="btn secondary" id="clearSearchBtn">Limpiar</button>
+      </div>
+      <div class="filter-pills" id="exploreFilters">
+        <button class="chip active" data-cat="all">Todos los resultados</button>
+        <button class="chip" data-cat="Electronic">Electrónica / Synth</button>
+        <button class="chip" data-cat="Lo-Fi">Lo-Fi & Chill</button>
+        <button class="chip" data-cat="Urban">Urban / Beat</button>
+        <button class="chip" data-cat="Imported">Buscados</button>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2 id="exploreCount">Resultados disponibles</h2>
+    </div>
+    <div class="track-list" id="exploreList"></div>
+  </section>
+
+  <!-- VISTA BIBLIOTECA -->
+  <section class="view" id="library">
+    <div class="eyebrow">Tu colección</div>
+    <h1>Mi biblioteca</h1>
+    <p style="color:var(--muted)">Tus canciones, playlists y favoritos almacenados en este navegador.</p>
+
+    <div class="filter-pills" id="libFilters" style="margin-top:20px">
+      <button class="chip active" data-libfilter="all">Todo</button>
+      <button class="chip" data-libfilter="track">Canciones</button>
+      <button class="chip" data-libfilter="playlist">Playlists / Álbumes</button>
+      <button class="chip" data-libfilter="fav">Favoritos ♡</button>
+    </div>
+
+    <div class="track-list" id="libraryList"></div>
+  </section>
+
+  <!-- VISTA DESCARGAS -->
+  <section class="view" id="downloads">
+    <div class="eyebrow">Archivos</div>
+    <h1>Centro de descargas</h1>
+    <p style="color:var(--muted)">Historial de pistas convertidas y descargadas en formato MP3.</p>
+    <div class="section-head">
+      <h2>Descargas completadas</h2>
+      <button class="btn secondary sm" id="clearDownloadsBtn">Vaciar historial</button>
+    </div>
+    <div class="track-list" id="downloadsList"></div>
+  </section>
+
+  <!-- VISTA PREMIUM -->
+  <section class="view" id="premium">
+    <div class="eyebrow">MusicMP3 Plus</div>
+    <h1>Más música, más libertad.</h1>
+    <p style="color:var(--muted)">Activa el modo Plus en esta sesión para descargar en lote todas las pistas de tu biblioteca.</p>
+    <div class="quick-grid" style="margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      <div class="quick">
+        <div class="qicon">✓</div>
+        <b>Plan Gratis — 0 €/mes</b>
+        <small>Búsqueda en vivo, reproductor integrado y descargas MP3 individuales.</small>
+      </div>
+      <div class="quick" style="border-color:var(--purple)">
+        <div class="qicon">✦</div>
+        <b>Plan Premium — Activable</b>
+        <small>Descarga por lotes de tu biblioteca y etiqueta Plus activa.</small>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn sm" id="togglePlusBtn">Activar prueba Plus</button>
+          <button class="btn secondary sm" id="batchDownloadBtn">Descargar biblioteca</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA PERFIL -->
+  <section class="view" id="profile">
+    <div class="eyebrow">Cuenta y datos</div>
+    <h1>Mi perfil</h1>
+    <p style="color:var(--muted)">Tu biblioteca e historial se guardan localmente en tu navegador mediante LocalStorage.</p>
+    <div class="import-card" style="margin-top:20px">
+      <div class="card-head">
+        <div>
+          <h2>Gestión de almacenamiento local</h2>
+          <p>Exporta o reinicia tu biblioteca si quieres empezar desde cero.</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn secondary" id="exportDataBtn">Exportar biblioteca (.json)</button>
+        <button class="btn secondary" style="border-color:#693040;color:#ff9eb5" id="resetDataBtn">Restaurar valores de fábrica</button>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- REPRODUCTOR FLOTANTE -->
+<div class="player-bar" id="playerBar">
+  <div class="player-meta">
+    <div class="cover" id="playerCover">♫</div>
+    <div class="track-info">
+      <b id="playerTitle">Ninguna pista</b>
+      <small id="playerArtist">Selecciona una canción</small>
+    </div>
+  </div>
+  <div class="player-controls">
+    <button class="btn sm" id="playerPlayBtn">❚❚ Detener</button>
+  </div>
+  <div class="progress-wrap">
+    <span class="duration" id="playerTime">0:00</span>
+    <div class="progress-bar"><div class="progress-fill" id="playerProgress"></div></div>
+    <span class="duration" id="playerDur">0:15</span>
+  </div>
+</div>
+
+<!-- MENÚ INFERIOR MÓVIL -->
+<nav class="mobile-nav">
+  <button class="active" data-view="home"><span>⌂</span>Inicio</button>
+  <button data-view="explore"><span>⌕</span>Explorar</button>
+  <button data-view="library"><span>▤</span>Biblioteca</button>
+  <button data-view="downloads"><span>↓</span>Descargas</button>
+</nav>
+
+<script>
+const DEFAULT_CATALOG = [
+  { id: "cat-1", title: "Midnight Neon Drive", artist: "SynthWave Collective", category: "Electronic", type: "track", duration: "0:15", freq: 220, cover: "", fav: false, url: "" },
+  { id: "cat-2", title: "Rainy Study Session", artist: "Lo-Fi Beats Lab", category: "Lo-Fi", type: "track", duration: "0:15", freq: 174, cover: "", fav: true, url: "" },
+  { id: "cat-3", title: "Noche en la Costa", artist: "Ritmo Urbano Studio", category: "Urban", type: "track", duration: "0:15", freq: 261, cover: "", fav: false, url: "" },
+  { id: "cat-4", title: "Cyberpunk Horizon", artist: "Vector Pulse", category: "Electronic", type: "track", duration: "0:15", freq: 293, cover: "", fav: false, url: "" },
+  { id: "cat-5", title: "Sunset Rooftop Chill", artist: "Kairo & Friends", category: "Lo-Fi", type: "track", duration: "0:15", freq: 196, cover: "", fav: false, url: "" },
+  { id: "cat-6", title: "Dembow & Bass Pack", artist: "BeatMaker Pro", category: "Urban", type: "playlist", duration: "0:15", freq: 246, cover: "", fav: false, url: "" }
+];
+
+let state = {
+  library: JSON.parse(localStorage.getItem("mmp3_library")) || [...DEFAULT_CATALOG],
+  downloads: JSON.parse(localStorage.getItem("mmp3_downloads")) || [],
+  searchResults: [],
+  isPlus: JSON.parse(localStorage.getItem("mmp3_plus")) || false,
+  libFilter: "all",
+  exploreCat: "all",
+  exploreQuery: ""
+};
+
+function saveState() {
+  localStorage.setItem("mmp3_library", JSON.stringify(state.library));
+  localStorage.setItem("mmp3_downloads", JSON.stringify(state.downloads));
+  localStorage.setItem("mmp3_plus", JSON.stringify(state.isPlus));
+  updateCounters();
+}
+
+function showNotice(msg, type = "") {
+  const notice = document.getElementById("actionNotice");
+  notice.className = "notice show" + (type ? " " + type : "");
+  notice.textContent = msg;
+}
+
+function formatDuration(sec) {
+  if (!sec || Number.isNaN(Number(sec))) return "--:--";
+  const total = Math.floor(Number(sec));
+  const mins = Math.floor(total / 60);
+  const rem = total % 60;
+  return `${mins}:${rem < 10 ? "0" + rem : rem}`;
+}
+
+async function checkServerHealth() {
+  const pill = document.getElementById("serverPill");
+  try {
+    const res = await fetch("/health", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    pill.textContent = "Servidor conectado";
+    pill.className = "pill online";
+  } catch (err) {
+    pill.textContent = "Servidor sin respuesta";
+    pill.className = "pill offline";
+  }
+}
+
+// --- NAVEGACIÓN ---
+const labels = {
+  home: "Inicio", explore: "Explorar música", library: "Mi biblioteca",
+  downloads: "Descargas", premium: "Plan Premium", profile: "Mi perfil"
+};
+
+function showView(name, filterOverride = null) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === name));
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+  document.getElementById("crumb").textContent = labels[name] || "Inicio";
+  if (filterOverride) {
+    state.libFilter = filterOverride;
+    document.querySelectorAll("#libFilters .chip").forEach(c => c.classList.toggle("active", c.dataset.libfilter === filterOverride));
+  }
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll("[data-view]").forEach(b => {
+  b.addEventListener("click", () => showView(b.dataset.view, b.dataset.filter || null));
+});
+
+// --- PREESCUCHA SINTETIZADA ---
+let audioCtx = null;
+let currentOsc = null;
+let playingId = null;
+let progressTimer = null;
+
+function stopPlayback() {
+  if (currentOsc) {
+    try { currentOsc.stop(); } catch (e) {}
+    currentOsc = null;
+  }
+  clearInterval(progressTimer);
+  playingId = null;
+  document.getElementById("playerBar").classList.remove("show");
+  renderAll();
+}
+
+function togglePlay(track) {
+  if (playingId === track.id) {
+    stopPlayback();
+    return;
+  }
+  stopPlayback();
+  playingId = track.id;
+
+  const bar = document.getElementById("playerBar");
+  document.getElementById("playerTitle").textContent = track.title;
+  document.getElementById("playerArtist").textContent = track.artist;
+  document.getElementById("playerCover").innerHTML = track.cover ? `<img src="${track.cover}" alt="">` : "♫";
+  bar.classList.add("show");
+
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(track.freq || 220, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    currentOsc = osc;
+  } catch (e) {}
+
+  let elapsed = 0;
+  const total = 15;
+  document.getElementById("playerProgress").style.width = "0%";
+  document.getElementById("playerTime").textContent = "0:00";
+
+  progressTimer = setInterval(() => {
+    elapsed++;
+    const pct = Math.min(100, (elapsed / total) * 100);
+    document.getElementById("playerProgress").style.width = pct + "%";
+    document.getElementById("playerTime").textContent = `0:${elapsed < 10 ? "0" + elapsed : elapsed}`;
+    if (elapsed >= total) stopPlayback();
+  }, 1000);
+
+  renderAll();
+}
+
+document.getElementById("playerPlayBtn").addEventListener("click", stopPlayback);
+
+// --- BÚSQUEDA Y DESCARGA MP3 REAL VIA FASTAPI ---
+async function runSearch() {
+  const input = document.getElementById("queryInput");
+  const btn = document.getElementById("searchBtn");
+  const query = input.value.trim();
+
+  if (!query) {
+    showNotice("Escribe el nombre de una canción o pega un enlace antes de buscar.", "err");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Buscando...";
+  showNotice("Consultando resultados en el servidor...", "");
+
+  try {
+    const res = await fetch("/api/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, limit: 8 })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "No se pudo completar la búsqueda");
+
+    state.searchResults = (data.results || []).map((item, idx) => ({
+      id: item.id || `sr-${Date.now()}-${idx}`,
+      title: item.title || "Sin título",
+      artist: item.uploader || "Desconocido",
+      category: "Imported",
+      type: "track",
+      duration: formatDuration(item.duration),
+      freq: 200 + ((idx * 29) % 180),
+      cover: item.thumbnail || "",
+      url: item.url || "",
+      fav: false
+    }));
+
+    renderSearchResults();
+    showNotice(`Se encontraron ${state.searchResults.length} resultados para "${query}".`, "ok");
+  } catch (err) {
+    showNotice("Error al buscar: " + err.message, "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Buscar";
+  }
+}
+
+async function downloadMp3FromServer(trackOrUrl, customTitle = null, customArtist = null) {
+  const url = typeof trackOrUrl === "string" ? trackOrUrl.trim() : (trackOrUrl.url || "").trim();
+  if (!url || !/^https?:\/\//i.test(url)) {
+    showNotice("Para descargar MP3 desde el servidor necesitas una URL válida (empieza por http:// o https://).", "err");
+    return;
+  }
+
+  const quality = document.getElementById("qualitySelect").value || "192";
+  const directBtn = document.getElementById("directDownloadBtn");
+  directBtn.disabled = true;
+  directBtn.textContent = "Convirtiendo MP3...";
+  showNotice(`Descargando y convirtiendo a MP3 (${quality} kbps)... Esto puede tardar unos segundos.`, "");
+
+  try {
+    const res = await fetch("/api/download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url, quality })
+    });
+
+    if (!res.ok) {
+      let detail = "Error al descargar el MP3";
+      try {
+        const errJson = await res.json();
+        detail = errJson.detail || detail;
+      } catch (_) {}
+      throw new Error(detail);
+    }
+
+    const blob = await res.blob();
+    const disposition = res.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const fallbackName = ((typeof trackOrUrl === "object" ? trackOrUrl.title : customTitle) || "audio")
+      .replace(/[\\/*?:"<>|]/g, "")
+      .trim() || "audio";
+    const filename = match ? match[1] : `${fallbackName}.mp3`;
+
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(blobUrl);
+
+    const record = {
+      id: (typeof trackOrUrl === "object" && trackOrUrl.id) ? trackOrUrl.id : `dl-${Date.now()}`,
+      title: (typeof trackOrUrl === "object" && trackOrUrl.title) || customTitle || filename.replace(/\.mp3$/i, ""),
+      artist: (typeof trackOrUrl === "object" && trackOrUrl.artist) || customArtist || `${quality} kbps`,
+      category: "Imported",
+      type: "track",
+      duration: (typeof trackOrUrl === "object" && trackOrUrl.duration) || `${quality}k`,
+      freq: (typeof trackOrUrl === "object" && trackOrUrl.freq) || 220,
+      cover: (typeof trackOrUrl === "object" && trackOrUrl.cover) || "",
+      url,
+      fav: false,
+      downloadedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    };
+
+    state.downloads = [record, ...state.downloads.filter(d => d.url !== url)];
+    if (!state.library.some(item => item.url && item.url === url)) {
+      state.library.unshift(record);
+    }
+
+    saveState();
+    renderAll();
+    showNotice(`Descarga completada: ${filename}`, "ok");
+  } catch (err) {
+    showNotice("Error en la descarga: " + err.message, "err");
+  } finally {
+    directBtn.disabled = false;
+    directBtn.textContent = "Descargar MP3 →";
+  }
+}
+
+document.getElementById("searchBtn").addEventListener("click", runSearch);
+document.getElementById("queryInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    runSearch();
+  }
+});
+document.getElementById("directDownloadBtn").addEventListener("click", () => {
+  const val = document.getElementById("queryInput").value.trim();
+  downloadMp3FromServer(val);
+});
+
+// --- RENDERIZADO DE PISTAS ---
+function createTrackRow(track, opts = {}) {
+  const row = document.createElement("div");
+  row.className = "track";
+
+  const cover = document.createElement("div");
+  cover.className = "cover";
+  cover.innerHTML = track.cover ? `<img src="${track.cover}" alt="">` : "♫";
+
+  const info = document.createElement("div");
+  info.className = "track-info";
+  const sub = opts.showDownloadedAt && track.downloadedAt
+    ? `${track.artist} · Descargado a las ${track.downloadedAt}`
+    : `${track.artist} · ${track.category}`;
+  info.innerHTML = `<b>${track.title}</b><small>${sub}</small>`;
+
+  const actions = document.createElement("div");
+  actions.className = "track-actions";
+
+  const dur = document.createElement("span");
+  dur.className = "duration";
+  dur.textContent = track.duration || "--:--";
+  actions.appendChild(dur);
+
+  const playBtn = document.createElement("button");
+  playBtn.className = "icon-btn" + (playingId === track.id ? " playing" : "");
+  playBtn.title = playingId === track.id ? "Detener" : "Preescuchar";
+  playBtn.textContent = playingId === track.id ? "❚❚" : "▶";
+  playBtn.addEventListener("click", () => togglePlay(track));
+  actions.appendChild(playBtn);
+
+  if (opts.allowSaveToLib) {
+    const saveBtn = document.createElement("button");
+    saveBtn.className = "icon-btn";
+    saveBtn.title = "Guardar en biblioteca";
+    saveBtn.textContent = "+";
+    saveBtn.addEventListener("click", () => {
+      if (!state.library.some(item => item.title === track.title && item.artist === track.artist)) {
+        state.library.unshift({ ...track, id: `lib-${Date.now()}-${Math.random().toString(36).slice(2, 6)}` });
+        saveState();
+        renderAll();
+        showNotice(`"${track.title}" añadida a tu biblioteca.`, "ok");
+      }
+    });
+    actions.appendChild(saveBtn);
+  }
+
+  const favBtn = document.createElement("button");
+  favBtn.className = "icon-btn fav" + (track.fav ? " active" : "");
+  favBtn.title = "Favorito";
+  favBtn.textContent = track.fav ? "♥" : "♡";
+  favBtn.addEventListener("click", () => {
+    const target = state.library.find(i => i.id === track.id);
+    if (target) {
+      target.fav = !target.fav;
+    } else {
+      state.library.unshift({ ...track, fav: true });
+    }
+    track.fav = !track.fav;
+    saveState();
+    renderAll();
+  });
+  actions.appendChild(favBtn);
+
+  const dlBtn = document.createElement("button");
+  dlBtn.className = "icon-btn";
+  dlBtn.title = "Descargar MP3";
+  dlBtn.textContent = "↓";
+  dlBtn.addEventListener("click", () => downloadMp3FromServer(track));
+  actions.appendChild(dlBtn);
+
+  row.append(cover, info, actions);
+  return row;
+}
+
+function renderSearchResults() {
+  const list = document.getElementById("searchResultsList");
+  const count = document.getElementById("searchResultsCount");
+  count.textContent = `${state.searchResults.length} resultado${state.searchResults.length === 1 ? "" : "s"}`;
+  list.innerHTML = "";
+  if (!state.searchResults.length) {
+    list.innerHTML = `<div class="empty">Busca una canción o pega un enlace arriba para ver resultados aquí.</div>`;
+    return;
+  }
+  state.searchResults.forEach(t => list.appendChild(createTrackRow(t, { allowSaveToLib: true })));
+}
+
+function renderRecent() {
+  const list = document.getElementById("recentList");
+  list.innerHTML = "";
+  const items = state.library.slice(0, 4);
+  if (!items.length) {
+    list.innerHTML = `<div class="empty">Tu biblioteca está vacía.</div>`;
+    return;
+  }
+  items.forEach(t => list.appendChild(createTrackRow(t)));
+}
+
+function renderExplore() {
+  const list = document.getElementById("exploreList");
+  const countEl = document.getElementById("exploreCount");
+  const q = state.exploreQuery.toLowerCase();
+  const cat = state.exploreCat;
+
+  const filtered = state.library.filter(item => {
+    const matchCat = cat === "all" || item.category === cat;
+    const matchQuery = !q || item.title.toLowerCase().includes(q) || item.artist.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+    return matchCat && matchQuery;
+  });
+
+  countEl.textContent = `Resultados disponibles (${filtered.length})`;
+  list.innerHTML = "";
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty">No se encontraron pistas con ese filtro.</div>`;
+    return;
+  }
+  filtered.forEach(t => list.appendChild(createTrackRow(t)));
+}
+
+function renderLibrary() {
+  const list = document.getElementById("libraryList");
+  const f = state.libFilter;
+  const items = state.library.filter(item => {
+    if (f === "fav") return Boolean(item.fav);
+    if (f === "playlist") return item.type === "playlist";
+    if (f === "track") return item.type !== "playlist";
+    return true;
+  });
+
+  list.innerHTML = "";
+  if (!items.length) {
+    list.innerHTML = `<div class="empty">No hay elementos en esta sección.</div>`;
+    return;
+  }
+  items.forEach(t => list.appendChild(createTrackRow(t)));
+}
+
+function renderDownloads() {
+  const list = document.getElementById("downloadsList");
+  list.innerHTML = "";
+  if (!state.downloads.length) {
+    list.innerHTML = `<div class="empty">Todavía no has descargado ningún MP3 en esta sesión.</div>`;
+    return;
+  }
+  state.downloads.forEach(t => list.appendChild(createTrackRow(t, { showDownloadedAt: true })));
+}
+
+function updateCounters() {
+  const totalTracks = state.library.filter(i => i.type !== "playlist").length;
+  const totalPlaylists = state.library.filter(i => i.type === "playlist").length;
+  const totalDownloads = state.downloads.length;
+  const totalFavs = state.library.filter(i => i.fav).length;
+
+  document.getElementById("libBadge").textContent = state.library.length;
+  document.getElementById("dlBadge").textContent = totalDownloads;
+  document.getElementById("qTracks").textContent = totalTracks;
+  document.getElementById("qPlaylists").textContent = totalPlaylists;
+  document.getElementById("qDownloads").textContent = totalDownloads;
+  document.getElementById("qFavs").textContent = totalFavs;
+  document.getElementById("planPill").textContent = state.isPlus ? "Plan Plus activo" : "Plan gratuito";
+  document.getElementById("togglePlusBtn").textContent = state.isPlus ? "Desactivar Plus" : "Activar prueba Plus";
+}
+
+function renderAll() {
+  updateCounters();
+  renderRecent();
+  renderExplore();
+  renderLibrary();
+  renderDownloads();
+}
+
+// --- FILTROS Y ACCIONES ---
+document.getElementById("exploreSearch").addEventListener("input", e => {
+  state.exploreQuery = e.target.value.trim();
+  renderExplore();
+});
+
+document.getElementById("clearSearchBtn").addEventListener("click", () => {
+  document.getElementById("exploreSearch").value = "";
+  state.exploreQuery = "";
+  renderExplore();
+});
+
+document.querySelectorAll("#exploreFilters .chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll("#exploreFilters .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.exploreCat = chip.dataset.cat;
+    renderExplore();
+  });
+});
+
+document.querySelectorAll("#libFilters .chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll("#libFilters .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.libFilter = chip.dataset.libfilter;
+    renderLibrary();
+  });
+});
+
+document.getElementById("clearDownloadsBtn").addEventListener("click", () => {
+  state.downloads = [];
+  saveState();
+  renderDownloads();
+});
+
+document.getElementById("togglePlusBtn").addEventListener("click", () => {
+  state.isPlus = !state.isPlus;
+  saveState();
+});
+
+document.getElementById("batchDownloadBtn").addEventListener("click", async () => {
+  const downloadable = state.library.filter(i => i.url);
+  if (!downloadable.length) {
+    showNotice("No tienes pistas con URL en tu biblioteca para descargar en lote.", "err");
+    showView("home");
+    return;
+  }
+  showView("home");
+  for (const item of downloadable) {
+    await downloadMp3FromServer(item);
+  }
+});
+
+document.getElementById("exportDataBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ library: state.library, downloads: state.downloads }, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "musicmp3-biblioteca.json";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("resetDataBtn").addEventListener("click", () => {
+  localStorage.removeItem("mmp3_library");
+  localStorage.removeItem("mmp3_downloads");
+  localStorage.removeItem("mmp3_plus");
+  state.library = [...DEFAULT_CATALOG];
+  state.downloads = [];
+  state.isPlus = false;
+  renderAll();
+  showNotice("Biblioteca restaurada a los valores iniciales.", "ok");
+});
+
+checkServerHealth();
+renderAll();
+</script>
+</body>
+</html>
